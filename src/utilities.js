@@ -37,11 +37,11 @@ async function dbClient(data) {
     const storageUrl = data.storageConfig?.url
 
 	if (storageUrl) {
-		if (!organizations[data.organization_id]) {
-			organizations[data.organization_id] = {};
+		if (!organizations[data.organizationId]) {
+			organizations[data.organizationId] = {};
 		}
 		try {
-			if (!organizations[data.organization_id][storageUrl]) {
+			if (!organizations[data.organizationId][storageUrl]) {
 				const connectionPromise = (async () => {
 					let config = {};
 
@@ -64,12 +64,12 @@ async function dbClient(data) {
 					return client;
 				})();
 
-				organizations[data.organization_id][storageUrl] = connectionPromise;
+				organizations[data.organizationId][storageUrl] = connectionPromise;
 			}
 
-			return await organizations[data.organization_id][storageUrl];
+			return await organizations[data.organizationId][storageUrl];
 		} catch (error) {
-			console.error(`${data.organization_id}: Qdrant failed to connect`);
+			console.error(`${data.organizationId}: Qdrant failed to connect`);
 			errorHandler(data, error);
 			return { status: false };
 		}
@@ -83,18 +83,18 @@ async function dbClient(data) {
  * Global Event Listener: orgDeleted
  * Cleans up active Qdrant instances and destroys connection configurations gracefully.
  */
-process.on("orgDeleted", (organization_id) => {
-	const orgPools = organizations[organization_id];
+process.on("orgDeleted", (organizationId) => {
+	const orgPools = organizations[organizationId];
 	if (orgPools) {
-		console.log(`[Qdrant Utilities] Cleanup Scheduled: Initiating 5-second grace period for Org: ${organization_id}`);
+		console.log(`[Qdrant Utilities] Cleanup Scheduled: Initiating 5-second grace period for Org: ${organizationId}`);
 		setTimeout(async () => {
-			const currentPools = organizations[organization_id];
+			const currentPools = organizations[organizationId];
 			if (!currentPools) return;
 
-			console.log(`[Qdrant Utilities] Cleanup Executing: Closing clients for Org: ${organization_id}`);
+			console.log(`[Qdrant Utilities] Cleanup Executing: Closing clients for Org: ${organizationId}`);
 			// Qdrant client uses standard http/https fetch underneath, so we simply delete the cached connections
-			delete organizations[organization_id];
-			console.log(`[Qdrant Utilities] Memory Cleared: Registry freed for Org: ${organization_id}`);
+			delete organizations[organizationId];
+			console.log(`[Qdrant Utilities] Memory Cleared: Registry freed for Org: ${organizationId}`);
 		}, 5000);
 	}
 });
@@ -118,7 +118,7 @@ async function executeUpdatePoint(db, realTableName, pointId, rawUpdateInput, re
 
 		if (!currentRecord) {
 			if (requestData.upsert || rawUpdateInput.upsert || rawUpdateInput.$upsert) {
-				currentRecord = { _id: pointId, organization_id: requestData.organization_id };
+				currentRecord = { _id: pointId, organizationId: requestData.organizationId };
 			} else {
 				return null;
 			}
@@ -126,7 +126,7 @@ async function executeUpdatePoint(db, realTableName, pointId, rawUpdateInput, re
 
 		const updated = {
 			on: new Date(requestData.timeStamp).toISOString(),
-			by: requestData.user_id || requestData.clientId
+			by: requestData.userId || requestData.clientId
 		};
 
 		// Run deep nested JSON modifier aligning with Mongo semantics
@@ -139,7 +139,7 @@ async function executeUpdatePoint(db, realTableName, pointId, rawUpdateInput, re
 
 		const savePayload = { ...updatedPayload };
 		delete savePayload._id;
-		delete savePayload.organization_id;
+		delete savePayload.organizationId;
 		delete savePayload.created;
 		delete savePayload.updated;
 		delete savePayload.modified;
@@ -148,7 +148,7 @@ async function executeUpdatePoint(db, realTableName, pointId, rawUpdateInput, re
 
 		const recordToWrite = {
 			_id: pointId,
-			organization_id: requestData.organization_id,
+			organizationId: requestData.organizationId,
 			created: currentRecord.created || updated,
 			updated,
 			...savePayload
@@ -157,7 +157,7 @@ async function executeUpdatePoint(db, realTableName, pointId, rawUpdateInput, re
 		process.emit("usage", {
 			type: "egress",
 			data: { api: "upsertPoint", collection: realTableName, id: pointId },
-			organization_id: requestData.organization_id
+			organizationId: requestData.organizationId
 		});
 
 		await db.upsert(realTableName, {
@@ -278,7 +278,7 @@ function compileFilterToQdrant(filter, organizationId) {
 	let qdrantFilter = {
 		must: [
 			{
-				key: "organization_id",
+				key: "organizationId",
 				match: { value: organizationId }
 			}
 		]
@@ -286,7 +286,7 @@ function compileFilterToQdrant(filter, organizationId) {
 
 	if (filter && filter.query) {
 		for (let key in filter.query) {
-			if (["$or", "$and", "organization_id"].includes(key)) continue;
+			if (["$or", "$and", "organizationId"].includes(key)) continue;
 
 			let value = filter.query[key];
 

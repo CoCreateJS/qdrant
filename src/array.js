@@ -34,13 +34,13 @@ function array(method, data) {
 
 			let databasesLength = databases.length;
 			for (let database of databases) {
-				const prefix = `${data.organization_id}_`;
+				const prefix = `${data.organizationId}_`;
 
 				if (method === "read") {
 					process.emit("usage", {
 						type: "egress",
 						data: { api: "getCollections" },
-						organization_id: data.organization_id
+						organizationId: data.organizationId
 					});
 
 					const listRes = await db.api("collections").getCollections();
@@ -78,7 +78,7 @@ function array(method, data) {
 							process.emit("usage", {
 								type: "egress",
 								data: { api: "createCollection", collection: realTableName },
-								organization_id: data.organization_id
+								organizationId: data.organizationId
 							});
 
 							// Create a vector index collection. Qdrant requires vector configurations.
@@ -110,7 +110,7 @@ function array(method, data) {
 								process.emit("usage", {
 									type: "egress",
 									data: { api: "renameCollectionEmulation", from: oldRealName, to: newRealName },
-									organization_id: data.organization_id
+									organizationId: data.organizationId
 								});
 
 								// Qdrant does not natively support renaming collections. We emulate by creating
@@ -156,7 +156,7 @@ function array(method, data) {
 								process.emit("usage", {
 									type: "egress",
 									data: { api: "deleteCollection", collection: realTableName },
-									organization_id: data.organization_id
+									organizationId: data.organizationId
 								});
 
 								await db.deleteCollection(realTableName);

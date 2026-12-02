@@ -21,7 +21,7 @@ import object from "./object.js";
 
 /**
  * Routes vector CRUD requests to appropriate Qdrant database, array, or object modules.
- * @param {Object} data - CRUD request payload containing method, database, array, organization_id, etc.
+ * @param {Object} data - CRUD request payload containing method, database, array, organizationId, etc.
  * @returns {Promise<Object>} Execution result from Qdrant vector database layer
  * @public
  * @environment server

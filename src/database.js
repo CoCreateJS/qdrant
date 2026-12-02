@@ -35,7 +35,7 @@ function database(method, data) {
 				process.emit("usage", {
 					type: "egress",
 					data: { api: "listDatabases", context: dbName },
-					organization_id: data.organization_id
+					organizationId: data.organizationId
 				});
 
 				if (data.filter && data.filter.query) {
@@ -51,14 +51,14 @@ function database(method, data) {
 			if (method === "delete") {
 				// Emulate database partition teardown by dropping all collections with our organization prefix
 				const listRes = await db.api("collections").getCollections();
-				const prefix = `${data.organization_id}_`;
+				const prefix = `${data.organizationId}_`;
 
 				for (let col of listRes.result.collections || []) {
 					if (col.name.startsWith(prefix)) {
 						process.emit("usage", {
 							type: "egress",
 							data: { api: "deleteCollection", collection: col.name },
-							organization_id: data.organization_id
+							organizationId: data.organizationId
 						});
 						await db.deleteCollection(col.name);
 					}

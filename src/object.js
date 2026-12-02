@@ -39,7 +39,7 @@ function object(method, data) {
 				if (!Array.isArray(arrays)) arrays = [arrays];
 
 				for (let array of arrays) {
-					const realTableName = `${data.organization_id}_${array}`;
+					const realTableName = `${data.organizationId}_${array}`;
 					const reference = {
 						$storage: storageName,
 						$database: database,
@@ -83,10 +83,10 @@ function object(method, data) {
 
 							// Qdrant point IDs must be UUIDs or 64-bit integers.
 							const id = data[type][i]._id || generateUUID();
-							const orgId = data.organization_id;
+							const orgId = data.organizationId;
 							const created = {
 								on: new Date(data.timeStamp).toISOString(),
-								by: data.user_id || data.clientId
+								by: data.userId || data.clientId
 							};
 
 							// Extract the vector data. If none is passed, we default to a mock zero-vector.
@@ -94,7 +94,7 @@ function object(method, data) {
 							
 							const recordPayload = { ...data[type][i] };
 							delete recordPayload._id;
-							delete recordPayload.organization_id;
+							delete recordPayload.organizationId;
 							delete recordPayload.created;
 							delete recordPayload.updated;
 							delete recordPayload.modified;
@@ -103,7 +103,7 @@ function object(method, data) {
 
 							const finalPayload = {
 								_id: id,
-								organization_id: orgId,
+								organizationId: orgId,
 								created,
 								updated: created,
 								...recordPayload
@@ -112,7 +112,7 @@ function object(method, data) {
 							process.emit("usage", {
 								type: "egress",
 								data: { api: "upsertPoint", collection: realTableName, id },
-								organization_id: data.organization_id
+								organizationId: data.organizationId
 							});
 
 							await db.upsert(realTableName, {
@@ -133,7 +133,7 @@ function object(method, data) {
 								process.emit("usage", {
 									type: "egress",
 									data: { api: "retrievePoint", collection: realTableName, id: data[type][i]._id },
-									organization_id: data.organization_id
+									organizationId: data.organizationId
 								});
 
 								const retrieveRes = await db.retrieve(realTableName, {
@@ -168,19 +168,19 @@ function object(method, data) {
 								process.emit("usage", {
 									type: "egress",
 									data: { api: "scrollPoints", collection: realTableName },
-									organization_id: data.organization_id
+									organizationId: data.organizationId
 								});
 
 								let queryResults = [];
 
 								if (data.filter && (data.filter.vector || data.filter.embeddings)) {
 									const queryVector = data.filter.vector || data.filter.embeddings;
-									const filterParams = compileFilterToQdrant(queryFilter, data.organization_id);
+									const filterParams = compileFilterToQdrant(queryFilter, data.organizationId);
 
 									process.emit("usage", {
 										type: "egress",
 										data: { api: "searchPoints", collection: realTableName },
-										organization_id: data.organization_id
+										organizationId: data.organizationId
 									});
 
 									// Execute high-performance cosine similarity nearest-neighbor semantic search
@@ -201,12 +201,12 @@ function object(method, data) {
 										});
 									}
 								} else {
-									const filterParams = compileFilterToQdrant(queryFilter, data.organization_id);
+									const filterParams = compileFilterToQdrant(queryFilter, data.organizationId);
 
 									process.emit("usage", {
 										type: "egress",
 										data: { api: "scrollPoints", collection: realTableName },
-										organization_id: data.organization_id
+										organizationId: data.organizationId
 									});
 
 									const scrollRes = await db.scroll(realTableName, {
@@ -251,7 +251,7 @@ function object(method, data) {
 									data[type][i] = { ...updatedDoc, $storage, $database, $array };
 								}
 							} else if (isFilter) {
-								const filterParams = compileFilterToQdrant(queryFilter, data.organization_id);
+								const filterParams = compileFilterToQdrant(queryFilter, data.organizationId);
 								const scrollRes = await db.scroll(realTableName, {
 									filter: filterParams,
 									with_payload: true
@@ -270,18 +270,18 @@ function object(method, data) {
 								process.emit("usage", {
 									type: "egress",
 									data: { api: "deletePoints", collection: realTableName, id: data[type][i]._id },
-									organization_id: data.organization_id
+									organizationId: data.organizationId
 								});
 								await db.delete(realTableName, {
 									points: [data[type][i]._id]
 								});
 								data[type][i] = { _id: data[type][i]._id, $storage, $database, $array };
 							} else if (isFilter) {
-								const filterParams = compileFilterToQdrant(queryFilter, data.organization_id);
+								const filterParams = compileFilterToQdrant(queryFilter, data.organizationId);
 								process.emit("usage", {
 									type: "egress",
 									data: { api: "deletePointsByFilter", collection: realTableName },
-									organization_id: data.organization_id
+									organizationId: data.organizationId
 								});
 
 								// Get the point IDs to delete
