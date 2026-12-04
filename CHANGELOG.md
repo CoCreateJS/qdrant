@@ -1,3 +1,19 @@
+# [3.0.0](https://github.com/CoCreateJS/qdrant/compare/v2.0.2...v3.0.0) (2026-12-04)
+
+
+* feat!: use camelCase identity fields ([8bba731](https://github.com/CoCreateJS/qdrant/commit/8bba731bcf56702b503dd70586477f3469c8ef07))
+
+
+### Bug Fixes
+
+* standardize execute database payloads ([69a78a6](https://github.com/CoCreateJS/qdrant/commit/69a78a6008731f2a1be1fd91f48bb5b29f0a3b5c))
+* update server dependencies and database behavior ([e816570](https://github.com/CoCreateJS/qdrant/commit/e816570360dfeecb24e0eb10cc9e8ad4e694b710))
+
+
+### BREAKING CHANGES
+
+* Replace organization_id and user_id contracts with organizationId and userId.
+
 ## [2.0.2](https://github.com/CoCreateJS/qdrant/compare/v2.0.1...v2.0.2) (2026-11-07)
 
 
