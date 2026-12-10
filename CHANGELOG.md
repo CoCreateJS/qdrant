@@ -1,3 +1,10 @@
+## [3.0.2](https://github.com/CoCreateJS/qdrant/compare/v3.0.1...v3.0.2) (2026-12-10)
+
+
+### Bug Fixes
+
+* update CoCreate dependency ranges ([93eb18d](https://github.com/CoCreateJS/qdrant/commit/93eb18dceaafae50bcff31eb6f01351657fff409))
+
 ## [3.0.1](https://github.com/CoCreateJS/qdrant/compare/v3.0.0...v3.0.1) (2026-12-10)
 
 
